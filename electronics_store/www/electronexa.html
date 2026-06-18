@@ -1,0 +1,154 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+
+<nav class="en-navbar">
+    <div class="en-logo">⚡ ElectroNexa</div>
+
+```
+<div class="en-nav-links">
+    <a href="/electronexa">Home</a>
+    <a href="/products">Products</a>
+    <a href="/cart">Cart</a>
+    <a href="/my-orders">Orders</a>
+    <a href="/payment">Payment</a>
+    <a href="/my-profile">Profile</a>
+    <a href="/login?redirect-to=/electronexa">Login</a>
+</div>
+```
+
+</nav>
+
+<section class="en-hero">
+    <div class="en-hero-content">
+        <h1>ElectroNexa</h1>
+        <p>Smart Electronics, Mobiles, Laptops, TVs and Accessories in one place.</p>
+        <a href="/products" class="en-btn">Shop Now</a>
+    </div>
+</section>
+
+<section class="offer-banner">
+    <div class="offer-slide">
+        <h2>🔥 Mega Electronics Sale</h2>
+        <p>Up to 50% OFF on Mobiles, Laptops & Smart TVs</p>
+    </div>
+
+    <div class="offer-slide">
+        <h2>⚡ Bank Offers Available</h2>
+        <p>Get Instant Discounts with Credit & Debit Cards</p>
+    </div>
+
+    <div class="offer-slide">
+        <h2>🚚 Free Delivery</h2>
+        <p>Free Shipping on Orders Above ₹999</p>
+    </div>
+</section>
+
+<section class="en-section">
+    <h2>Customer Reviews</h2>
+
+    <div class="en-grid">
+
+        <div class="en-card">
+            <h4>⭐⭐⭐⭐⭐</h4>
+            <p>"Excellent products and fast delivery."</p>
+            <strong>- Rahul</strong>
+        </div>
+
+        <div class="en-card">
+            <h4>⭐⭐⭐⭐⭐</h4>
+            <p>"Best prices compared to other stores."</p>
+            <strong>- Priya</strong>
+        </div>
+
+        <div class="en-card">
+            <h4>⭐⭐⭐⭐☆</h4>
+            <p>"Good service and secure payment options."</p>
+            <strong>- Arjun</strong>
+        </div>
+
+    </div>
+</section>
+
+<section class="en-section">
+    <h2>Shop by Category</h2>
+
+    <div class="en-grid">
+        <a href="/products?category=Mobiles" class="en-card">📱 Mobiles</a>
+        <a href="/products?category=Laptops" class="en-card">💻 Laptops</a>
+        <a href="/products?category=Smart TVs" class="en-card">📺 Smart TVs</a>
+        <a href="/products?category=Accessories" class="en-card">🎧 Accessories</a>
+        <a href="/products?category=Refrigerators" class="en-card">❄️ Refrigerators</a>
+        <a href="/products?category=Printers" class="en-card">🖨️ Printers</a>
+    </div>
+</section>
+
+<section class="en-section">
+    <h2>Featured Products</h2>
+
+```
+<div class="en-grid">
+
+    <div class="en-card">
+        <h3>iPhone 15</h3>
+        <p>Apple</p>
+        <h4>₹ 79,999</h4>
+    </div>
+
+    <div class="en-card">
+        <h3>Samsung Galaxy S24</h3>
+        <p>Samsung</p>
+        <h4>₹ 74,999</h4>
+    </div>
+
+    <div class="en-card">
+        <h3>LG Smart TV 55</h3>
+        <p>LG</p>
+        <h4>₹ 54,999</h4>
+    </div>
+
+</div>
+```
+
+</section>
+
+<section class="en-offer">
+    <h2>🔥 Big Electronics Sale</h2>
+    <p>Up to 50% Off on Mobiles, Laptops, TVs and Accessories.</p>
+    <a href="/products" class="en-btn">Explore Deals</a>
+</section>
+
+<footer class="en-footer">
+
+    <div class="footer-content">
+
+        <div>
+            <h4>ElectroNexa</h4>
+            <p>Your trusted destination for electronics and gadgets.</p>
+        </div>
+
+        <div>
+            <h4>Quick Links</h4>
+            <p><a href="/electronexa">Home</a></p>
+            <p><a href="/products">Products</a></p>
+            <p><a href="/cart">Cart</a></p>
+            <p><a href="/my-orders">Orders</a></p>
+        </div>
+
+        <div>
+            <h4>Customer Support</h4>
+            <p>Email: support@electronexa.com</p>
+            <p>Phone: +91 9876543210</p>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <p class="footer-bottom">
+        © 2026 ElectroNexa | Built using Frappe Framework & ERPNext v15
+    </p>
+
+</footer>
+
+{% endblock %}

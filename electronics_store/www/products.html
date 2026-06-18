@@ -1,0 +1,163 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+
+{% set products = frappe.get_all(
+    "Product",
+    fields=["name","product_name","brand","category","price","offer_price","product_image","rating","stock_quantity"]
+) %}
+
+<div class="container mt-5">
+
+    <div class="text-center mb-4">
+        <h1>Explore Electronics</h1>
+        <p>Best deals on mobiles, laptops, TVs and accessories.</p>
+    </div>
+
+    <div class="row mb-4">
+
+        <div class="col-md-8 mb-2">
+            <input type="text"
+                   id="productSearch"
+                   class="form-control"
+                   placeholder="Search Samsung, iPhone, Boat, Mobiles...">
+        </div>
+
+        <div class="col-md-4 mb-2">
+            <select id="categoryFilter" class="form-control">
+                <option value="">All Categories</option>
+                <option value="mobiles">Mobiles</option>
+                <option value="laptops">Laptops</option>
+                <option value="smart tvs">Smart TVs</option>
+                <option value="accessories">Accessories</option>
+                <option value="refrigerators">Refrigerators</option>
+                <option value="printers">Printers</option>
+            </select>
+        </div>
+
+        <div class="col-md-12 mt-2">
+            <button class="btn btn-primary" type="button" onclick="filterProducts()">
+                Search
+            </button>
+
+            <button class="btn btn-outline-secondary" type="button" onclick="clearFilters()">
+                Clear
+            </button>
+        </div>
+
+    </div>
+
+    <p id="searchText"></p>
+
+    <div class="row" id="productList">
+
+        {% for product in products %}
+
+        <div class="col-md-4 mb-4 product-box"
+             data-name="{{ product.product_name | lower }}"
+             data-brand="{{ product.brand | lower }}"
+             data-category="{{ product.category | lower }}">
+
+            <div class="card p-3 shadow-sm product-card">
+
+                {% if product.product_image %}
+                    <img src="{{ product.product_image }}"
+                         style="height:220px;width:100%;object-fit:contain;margin-bottom:15px;">
+                {% else %}
+                    <div style="height:220px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;margin-bottom:15px;">
+                        No Image
+                    </div>
+                {% endif %}
+
+                <h4>{{ product.product_name }}</h4>
+                <p>{{ product.brand }}</p>
+                <p><b>Category:</b> {{ product.category }}</p>
+
+                <h5 style="color:#16a34a;">₹ {{ product.offer_price or product.price }}</h5>
+
+                {% if product.offer_price %}
+                    <small><del>₹ {{ product.price }}</del></small>
+                {% endif %}
+
+                <p style="color:#f59e0b;margin-top:8px;">⭐ {{ product.rating }}</p>
+                <p><b>Stock:</b> {{ product.stock_quantity }}</p>
+
+                <a href="/item_detail?product={{ product.name | urlencode }}&t={{ frappe.utils.now() | urlencode }}"
+                   class="btn btn-primary w-100">
+                    View Product
+                </a>
+
+            </div>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div id="noResult" class="alert alert-info text-center" style="display:none;">
+        No products found. Try another search or category.
+    </div>
+
+</div>
+
+<script>
+function filterProducts() {
+    let search = document.getElementById("productSearch").value.toLowerCase().trim();
+    let selectedCategory = document.getElementById("categoryFilter").value.toLowerCase().trim();
+
+    let products = document.querySelectorAll(".product-box");
+    let found = 0;
+
+    products.forEach(function(product) {
+        let name = product.getAttribute("data-name") || "";
+        let brand = product.getAttribute("data-brand") || "";
+        let category = product.getAttribute("data-category") || "";
+
+        let matchesSearch =
+            search === "" ||
+            name.includes(search) ||
+            brand.includes(search) ||
+            category.includes(search);
+
+        let matchesCategory =
+            selectedCategory === "" ||
+            category === selectedCategory;
+
+        if (matchesSearch && matchesCategory) {
+            product.style.display = "block";
+            found++;
+        } else {
+            product.style.display = "none";
+        }
+    });
+
+    let message = "";
+
+    if (search) {
+        message += "<b>Search:</b> " + search + " ";
+    }
+
+    if (selectedCategory) {
+        message += "<b>Category:</b> " + selectedCategory;
+    }
+
+    document.getElementById("searchText").innerHTML = message;
+    document.getElementById("noResult").style.display = found === 0 ? "block" : "none";
+}
+
+function clearFilters() {
+    document.getElementById("productSearch").value = "";
+    document.getElementById("categoryFilter").value = "";
+    filterProducts();
+}
+
+document.getElementById("productSearch").addEventListener("keyup", function() {
+    filterProducts();
+});
+
+document.getElementById("categoryFilter").addEventListener("change", function() {
+    filterProducts();
+});
+</script>
+
+{% endblock %}

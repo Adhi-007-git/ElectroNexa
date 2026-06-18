@@ -1,0 +1,71 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+
+{% if frappe.session.user == "Guest" %}
+
+<div class="container mt-5">
+    <div class="alert alert-warning">Please Login to view your orders.</div>
+    <a href="/login?redirect-to=/my-orders" class="btn btn-primary">Login</a>
+</div>
+
+{% else %}
+
+<div class="container mt-5 orders-page">
+    <h1>My Orders</h1>
+    <p>Welcome {{ frappe.session.user }}</p>
+
+    <div id="latest-order"></div>
+
+    <a href="/products" class="btn btn-outline-primary mt-3">
+        Continue Shopping
+    </a>
+</div>
+
+<script>
+function loadLatestOrder() {
+    let orderBox = document.getElementById("latest-order");
+    let order = JSON.parse(localStorage.getItem("last_order"));
+
+    if (!order) {
+        orderBox.innerHTML = `
+            <div class="alert alert-info">
+                No recent orders found. Please place an order first.
+            </div>
+        `;
+        return;
+    }
+
+    orderBox.innerHTML = `
+        <div class="order-card shadow-sm">
+            <div>
+                <h4>Order #ENX-${new Date().getFullYear()}-${Math.floor(Math.random() * 9000 + 1000)}</h4>
+
+                <p><b>Customer:</b> ${order.customer}</p>
+                <p><b>Name:</b> ${order.full_name}</p>
+                <p><b>Phone:</b> ${order.phone}</p>
+                <p><b>Address:</b> ${order.address}, ${order.city}, ${order.state} - ${order.pincode}</p>
+                <p><b>Amount:</b> ₹${order.total_amount}</p>
+                <p><b>Payment:</b> ${order.payment_method}</p>
+
+                <div class="tracking">
+                    <span class="done">✓ Order Placed</span>
+                    <span class="done">✓ Confirmed</span>
+                    <span class="pending">○ Shipped</span>
+                    <span class="pending">○ Delivered</span>
+                </div>
+            </div>
+
+            <div>
+                <span class="order-status confirmed">Order Placed</span>
+            </div>
+        </div>
+    `;
+}
+
+document.addEventListener("DOMContentLoaded", loadLatestOrder);
+</script>
+
+{% endif %}
+
+{% endblock %}

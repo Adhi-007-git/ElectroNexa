@@ -1,0 +1,247 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+
+<div class="container mt-5">
+
+    {% if frappe.session.user == "Guest" %}
+
+    <div class="alert alert-warning text-center">
+        <h3>Login Required</h3>
+        <p>Please login to continue payment.</p>
+        <a href="/login?redirect-to=/payment" class="btn btn-primary">Login Now</a>
+    </div>
+
+    {% else %}
+
+    <h1 class="text-center mb-4">Secure Checkout</h1>
+
+    <div class="row">
+
+        <div class="col-md-6">
+            <div class="card p-4 shadow-sm mb-4">
+                <h4>Delivery Information</h4>
+
+                <input type="text" id="full_name" class="form-control mb-2" placeholder="Full Name *">
+                <input type="tel" id="phone" class="form-control mb-2" placeholder="Phone Number *">
+                <textarea id="address" class="form-control mb-2" rows="3" placeholder="Delivery Address *"></textarea>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <input type="text" id="city" class="form-control mb-2" placeholder="City *">
+                    </div>
+                    <div class="col-md-6">
+                        <input type="text" id="state" class="form-control mb-2" placeholder="State *">
+                    </div>
+                </div>
+
+                <input type="text" id="pincode" class="form-control mb-2" placeholder="Pincode *">
+                <small class="text-muted">All delivery fields are required before payment.</small>
+            </div>
+
+            <div class="card p-4 shadow-sm">
+                <h4>Order Summary</h4>
+                <p><b>Customer:</b> {{ frappe.session.user }}</p>
+                <p><b>Platform:</b> ElectroNexa</p>
+                <p><b>Total Amount:</b> ₹ <span id="payment-total">0</span></p>
+                <p><b>Status:</b> Payment Pending</p>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card p-4 shadow-sm">
+                <h4>Select Payment Method</h4>
+
+                <button class="btn btn-outline-primary mb-2 w-100" onclick="showQR('UPI')">UPI Payment</button>
+                <button class="btn btn-outline-primary mb-2 w-100" onclick="showQR('Card')">Credit / Debit Card</button>
+                <button class="btn btn-outline-primary mb-2 w-100" onclick="showQR('Net Banking')">Net Banking</button>
+                <button class="btn btn-outline-success mb-2 w-100" onclick="showCOD()">Cash On Delivery</button>
+
+                <div id="payment-box" class="mt-4 text-center"></div>
+            </div>
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+function getCartTotal() {
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    let total = 0;
+
+    cart.forEach(function(item) {
+        let price = Number(item.price) || 0;
+        let qty = Number(item.qty) || 1;
+        total += price * qty;
+    });
+
+    return total;
+}
+
+function loadPaymentTotal() {
+    let total = getCartTotal();
+
+    if (document.getElementById("payment-total")) {
+        document.getElementById("payment-total").innerText = total;
+    }
+}
+
+function validateDeliveryInfo() {
+    let fullName = document.getElementById("full_name").value.trim();
+    let phone = document.getElementById("phone").value.trim();
+    let address = document.getElementById("address").value.trim();
+    let city = document.getElementById("city").value.trim();
+    let state = document.getElementById("state").value.trim();
+    let pincode = document.getElementById("pincode").value.trim();
+
+    if (!fullName || !phone || !address || !city || !state || !pincode) {
+        alert("Please fill all delivery information before placing order.");
+        return false;
+    }
+
+    if (phone.length < 10) {
+        alert("Please enter a valid phone number.");
+        return false;
+    }
+
+    if (pincode.length < 6) {
+        alert("Please enter a valid pincode.");
+        return false;
+    }
+
+    return true;
+}
+
+function showQR(method) {
+    if (!validateDeliveryInfo()) {
+        return;
+    }
+
+    let amount = getCartTotal();
+
+    if (amount <= 0) {
+        alert("Your cart is empty. Please add products before payment.");
+        window.location.href = "/products";
+        return;
+    }
+
+    let qrText = "ElectroNexa Payment - " + method + " - Amount Rs." + amount;
+    let qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(qrText);
+
+    document.getElementById("payment-box").innerHTML = `
+        <h5>${method} Selected</h5>
+        <p>Scan QR code to complete payment</p>
+        <img src="${qrUrl}" style="width:180px;height:180px;border:1px solid #ddd;padding:10px;border-radius:12px;">
+        <br><br>
+        <button class="btn btn-success" onclick="confirmOrder('${method}')">Confirm Payment</button>
+    `;
+}
+
+function showCOD() {
+    if (!validateDeliveryInfo()) {
+        return;
+    }
+
+    let amount = getCartTotal();
+
+    if (amount <= 0) {
+        alert("Your cart is empty. Please add products before placing order.");
+        window.location.href = "/products";
+        return;
+    }
+
+    document.getElementById("payment-box").innerHTML = `
+        <h5>Cash On Delivery Selected</h5>
+        <p>You can pay when the product is delivered.</p>
+        <button class="btn btn-success" onclick="confirmOrder('Cash On Delivery')">Place Order</button>
+    `;
+}
+
+function confirmOrder(method) {
+    if (!validateDeliveryInfo()) {
+        return;
+    }
+
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    if (cart.length === 0) {
+        alert("Your cart is empty.");
+        window.location.href = "/products";
+        return;
+    }
+
+    let total = getCartTotal();
+
+    let orderItems = cart.map(function(item) {
+        let price = Number(item.price || 0);
+        let qty = Number(item.qty || 1);
+
+        return {
+            product: item.id || item.name,
+            quantity: qty,
+            price: price,
+            amount: price * qty
+        };
+    });
+
+    let orderInfo = {
+        customer: "{{ frappe.session.user }}",
+        full_name: document.getElementById("full_name").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        address: document.getElementById("address").value.trim(),
+        city: document.getElementById("city").value.trim(),
+        state: document.getElementById("state").value.trim(),
+        pincode: document.getElementById("pincode").value.trim(),
+        payment_method: method,
+        total_amount: total,
+       status: "Pending",
+    };
+
+    frappe.call({
+        method: "frappe.client.insert",
+        args: {
+            doc: {
+                doctype: "Order",
+                customer: "{{ frappe.session.user }}",
+                order_date: frappe.datetime.get_today(),
+                order_items: orderItems,
+                total_amount: total,
+                status: "Pending",
+
+                phone_number: orderInfo.phone,
+                address: orderInfo.address,
+                city: orderInfo.city,
+                state: orderInfo.state,
+                pincode: orderInfo.pincode,
+                payment_method: method,
+                payment_status: method === "Cash On Delivery" ? "Cash On Delivery" : "Paid"
+            }
+        },
+        callback: function(r) {
+            if (r.message) {
+                orderInfo.order_id = r.message.name;
+
+                localStorage.setItem("last_order", JSON.stringify(orderInfo));
+                localStorage.removeItem("cart");
+
+                alert("Order placed successfully!");
+                window.location.href = "/order-success";
+            }
+        },
+        error: function() {
+            localStorage.setItem("last_order", JSON.stringify(orderInfo));
+            localStorage.removeItem("cart");
+
+            alert("Order placed successfully, but ERPNext Desk save needs permission check.");
+            window.location.href = "/order-success";
+        }
+    });
+}
+
+document.addEventListener("DOMContentLoaded", loadPaymentTotal);
+</script>
+
+{% endblock %}

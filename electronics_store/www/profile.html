@@ -1,0 +1,48 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+
+<div class="container mt-5 profile-page">
+
+    {% if frappe.session.user == "Guest" %}
+
+    <div class="alert alert-warning text-center shadow-sm">
+        <h3>Please login to view your profile.</h3>
+        <br>
+        <a href="/login?redirect-to=/profile" class="btn btn-primary">Login</a>
+    </div>
+
+    {% else %}
+
+    {% set user_doc = frappe.get_doc("User", frappe.session.user) %}
+
+    <h1 class="text-center mb-4">My Profile</h1>
+
+    <div class="profile-card shadow-sm">
+
+        <div class="profile-avatar">
+            {{ user_doc.full_name[0] if user_doc.full_name else "U" }}
+        </div>
+
+        <div class="profile-info">
+            <h3>Welcome, {{ user_doc.full_name or frappe.session.user }}</h3>
+
+            <p><b>Email:</b> {{ frappe.session.user }}</p>
+            <p><b>Full Name:</b> {{ user_doc.full_name or "Not Updated" }}</p>
+            <p><b>Account Type:</b> ElectroNexa Customer</p>
+            <p><b>Status:</b> Active</p>
+        </div>
+
+    </div>
+
+    <div class="profile-actions mt-4">
+        <a href="/products" class="btn btn-primary">Continue Shopping</a>
+        <a href="/cart" class="btn btn-warning">My Cart</a>
+        <a href="/my-orders" class="btn btn-success">My Orders</a>
+        <a href="/?cmd=web_logout" class="btn btn-danger">Logout</a>
+    </div>
+
+    {% endif %}
+</div>
+
+{% endblock %}

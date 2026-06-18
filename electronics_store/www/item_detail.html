@@ -1,0 +1,123 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+
+{% set product_name = frappe.form_dict.get("product") %}
+
+{% if product_name %}
+{% set product = frappe.get_doc("Product", product_name) %}
+
+<div class="container mt-5">
+
+    <div class="row">
+
+        <div class="col-md-6">
+            <div class="card p-4 shadow-sm">
+                {% if product.product_image %}
+                    <img src="{{ product.product_image }}"
+                         style="width:100%;height:420px;object-fit:contain;">
+                {% else %}
+                    <div style="height:420px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;">
+                        No Image Available
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <h1>{{ product.product_name }}</h1>
+            <p><b>Brand:</b> {{ product.brand }}</p>
+
+            <p style="color:#f59e0b;font-size:18px;">
+                ⭐ {{ product.rating }} / 5
+            </p>
+
+            <h2 style="color:#16a34a;">₹ {{ product.offer_price or product.price }}</h2>
+
+            {% if product.offer_price %}
+                <p><del>₹ {{ product.price }}</del></p>
+            {% endif %}
+
+           <p>{{ product.discription }}</p>
+
+            <p><b>Stock Available:</b> {{ product.stock_quantity }}</p>
+
+            <div class="alert alert-success">
+                Special Offer: Free delivery and limited-time discount available.
+            </div>
+
+            {% if frappe.session.user == "Guest" %}
+                <a href="/login?redirect-to=/cart" class="btn btn-warning">
+                    Login to Add Cart
+                </a>
+                <a href="/login?redirect-to=/payment" class="btn btn-success">
+                    Login to Buy Now
+                </a>
+            {% else %}
+                <button onclick="addToCart()" class="btn btn-warning">
+                    Add to Cart
+                </button>
+
+                <button onclick="buyNow()" class="btn btn-success">
+                    Buy Now
+                </button>
+            {% endif %}
+
+            <a href="/products" class="btn btn-secondary">
+                Back to Products
+            </a>
+
+            <hr>
+
+            <h4>Customer Reviews</h4>
+            <p>⭐⭐⭐⭐⭐ Excellent product with good performance and value for money.</p>
+            <p>⭐⭐⭐⭐☆ Fast delivery and premium quality.</p>
+        </div>
+
+    </div>
+</div>
+
+<script>
+function addToCart() {
+    let product = {
+        id: "{{ product.name }}",
+        name: "{{ product.product_name }}",
+        brand: "{{ product.brand }}",
+        price: Number("{{ product.offer_price or product.price }}"),
+        image: "{{ product.product_image or '' }}",
+        qty: 1
+    };
+
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    let existing = cart.find(item => item.id === product.id);
+
+    if (existing) {
+        existing.qty += 1;
+    } else {
+        cart.push(product);
+    }
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+    alert("Product added to cart successfully!");
+    window.location.href = "/cart";
+}
+
+function buyNow() {
+    addToCart();
+    setTimeout(function() {
+        window.location.href = "/payment";
+    }, 300);
+}
+</script>
+
+{% else %}
+
+<div class="container mt-5">
+    <h2>Product not selected</h2>
+    <a href="/products" class="btn btn-primary">Back to Products</a>
+</div>
+
+{% endif %}
+
+{% endblock %}

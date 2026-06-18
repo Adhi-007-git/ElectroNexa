@@ -246,4 +246,5 @@ app_license = "mit"
 # ------------
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
-
+web_include_css = "/assets/electronics_store/css/electronexa.css"
+web_include_js = "/assets/electronics_store/js/electronexa.js"
