@@ -39,3 +39,44 @@ This app can use GitHub Actions for CI. The following workflows are configured:
 ### License
 
 mit
+# ElectroNexa
+
+Electronics E-Commerce Platform developed using Frappe Framework and ERPNext.
+
+## Features
+
+* Product Management
+* Product Search
+* Category Filtering
+* Product Detail Page
+* Shopping Cart
+* User Authentication
+* Payment System
+* Order Management
+* Profile Management
+* ERPNext Integration
+
+## Technology Stack
+
+* Frappe Framework v15
+* ERPNext v15
+* HTML
+* CSS
+* JavaScript
+* MariaDB
+* Ubuntu Linux
+* VS Code
+
+## Project Workflow
+
+Customer → Product Browsing → Cart → Login → Payment → Order Placement → ERPNext Backend
+
+## Developer
+
+Adithya S
+
+## GitHub Repository
+
+https://github.com/Adhi-007-git/ElectroNexa
+
+
